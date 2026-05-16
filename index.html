@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D'MATOS SOFTWARE - FACTURACIÓN PRO</title>
+
+<link rel="icon" href="imagen.png">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+
+/* RESET */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:
+    linear-gradient(rgba(2,6,23,0.85), rgba(15,23,42,0.9)),
+    url('https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?q=80&w=1600&auto=format&fit=crop');
+    background-size:cover;
+    background-position:center;
+    background-attachment:fixed;
+    padding:20px;
+}
+
+.container{
+    max-width:1100px;
+    margin:auto;
+    background:white;
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 0 25px rgba(0,0,0,0.3);
+    animation:fadeIn .5s ease;
+}
+
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* HEADER */
+.header{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.logo{
+    width:150px;
+    height:150px;
+    border-radius:50%;
+    object-fit:cover;
+    border:5px solid #2563eb;
+    box-shadow:0 0 20px rgba(0,0,0,0.3);
+}
+
+.header h1{
+    color:#1e3a8a;
+    margin-top:15px;
+    font-size:32px;
+}
+
+.header p{
+    color:#475569;
+}
+
+/* INFO */
+.info-top{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+.card{
+    flex:1;
+    background:#eff6ff;
+    border:2px solid #2563eb;
+    padding:15px;
+    border-radius:15px;
+    transition:.3s;
+}
+
+.card:hover{
+    transform:translateY(-3px);
+}
+
+.card label{
+    display:block;
+    margin-top:10px;
+    margin-bottom:5px;
+    font-weight:bold;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #cbd5e1;
+    background:#f8fafc;
+}
+
+input:focus{
+    outline:none;
+    border:2px solid #2563eb;
+}
+
+/* TABLE */
+.table-container{
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+th{
+    background:#2563eb;
+    color:white;
+    padding:12px;
+}
+
+td{
+    border:1px solid #cbd5e1;
+    padding:8px;
+    text-align:center;
+}
+
+td input{
+    border:none;
+    background:transparent;
+    text-align:center;
+}
+
+/* BUTTONS */
+.buttons{
+    margin-top:20px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+button{
+    border:none;
+    padding:12px 18px;
+    border-radius:10px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+.btn-add{background:#16a34a;color:white;}
+.btn-save{background:#9333ea;color:white;}
+.btn-print{background:#2563eb;color:white;}
+.btn-pdf{background:#ea580c;color:white;}
+.btn-whatsapp{background:#25d366;color:white;}
+.btn-email{background:#0f766e;color:white;}
+.btn-delete{background:#dc2626;color:white;}
+.btn-download{background:#0f172a;color:white;}
+
+/* TOTAL */
+.total-box{
+    width:420px;
+    margin-left:auto;
+    margin-top:25px;
+}
+
+.total-box table td{
+    font-weight:bold;
+}
+
+.editable-total{
+    width:60px;
+}
+
+.input-container{
+    display:flex;
+    align-items:center;
+    gap:5px;
+}
+
+/* HISTORIAL */
+#historial{
+    margin-top:40px;
+    background:#f8fafc;
+    padding:20px;
+    border-radius:12px;
+}
+
+#historial h3{
+    color:#1e3a8a;
+    margin-bottom:15px;
+}
+
+#listaFacturas li{
+    list-style:none;
+    background:#dbeafe;
+    padding:10px;
+    border-radius:8px;
+    margin-bottom:10px;
+}
+
+/* FIRMA */
+.firma{
+    margin-top:60px;
+    text-align:center;
+    font-weight:bold;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+
+    .info-top{
+        flex-direction:column;
+    }
+
+    .total-box{
+        width:100%;
+    }
+
+    .buttons button{
+        width:100%;
+    }
+
+    .logo{
+        width:120px;
+        height:120px;
+    }
+}
+
+/* PRINT */
+@media print{
+
+    .buttons,
+    #historial,
+    .btn-delete,
+    th:last-child,
+    td:last-child{
+        display:none !important;
+    }
+
+    body{
+        background:white;
+    }
+
+    .container{
+        box-shadow:none;
+    }
+}
+
+</style>
+</head>
+<body>
+
+<div class="container" id="factura">
+
+<div class="header">
+
+<img src="imagen.png"
+class="logo"
+alt="Logo"
+onerror="this.style.display='none'">
+
+<h1>D'MATOS SOFTWARE</h1>
+
+<p>Software y Gestiones</p>
+
+<p>Tel: 809-779-4328</p>
+
+</div>
+
+<!-- INFO -->
+<div class="info-top">
+
+<div class="card">
+
+<label>Cliente</label>
+<input type="text" id="cliente" placeholder="Nombre Cliente">
+
+<label>RNC</label>
+<input type="text" id="rnc" placeholder="RNC">
+
+</div>
+
+<div class="card">
+
+<label>Factura No.</label>
+<input type="text" id="numeroFactura" readonly>
+
+<label>Fecha</label>
+<input type="date" id="fecha">
+
+</div>
+
+</div>
+
+<!-- TABLA -->
+<div class="table-container">
+
+<table id="tablaProductos">
+
+<thead>
+
+<tr>
+<th>Descripción</th>
+<th>Cantidad</th>
+<th>Precio</th>
+<th>Subtotal</th>
+<th>Acción</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td>
+<input type="text"
+class="descripcion"
+placeholder="Producto">
+</td>
+
+<td>
+<input type="number"
+class="cantidad"
+value="1"
+min="1"
+oninput="calcular()">
+</td>
+
+<td>
+<input type="number"
+class="precio"
+value="0"
+min="0"
+oninput="calcular()">
+</td>
+
+<td>
+<input type="text"
+class="subtotal"
+readonly
+value="RD$ 0.00">
+</td>
+
+<td>
+<button class="btn-delete"
+onclick="eliminarFila(this)">
+X
+</button>
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+<!-- BUTTONS -->
+<div class="buttons">
+
+<button class="btn-add" onclick="agregarFila()">
+Agregar Producto
+</button>
+
+<button class="btn-save" onclick="guardarFactura()">
+Guardar
+</button>
+
+<button class="btn-print" onclick="window.print()">
+Imprimir
+</button>
+
+<button class="btn-pdf" onclick="guardarPDF()">
+PDF
+</button>
+
+<button class="btn-whatsapp" onclick="enviarWhatsApp()">
+WhatsApp
+</button>
+
+<button class="btn-email" onclick="enviarCorreo()">
+Correo
+</button>
+
+<button class="btn-download" onclick="descargarFactura()">
+Descargar JSON
+</button>
+
+</div>
+
+<!-- TOTAL -->
+<div class="total-box">
+
+<table>
+
+<tr>
+<td>Subtotal</td>
+<td colspan="2">
+<input type="text"
+id="subtotalGeneral"
+readonly
+value="RD$ 0.00">
+</td>
+</tr>
+
+<tr>
+
+<td>ITBIS</td>
+
+<td>
+
+<div class="input-container">
+
+<input type="number"
+id="itbisPorcentaje"
+class="editable-total"
+value="18"
+oninput="calcular()">
+
+<span>%</span>
+
+</div>
+
+</td>
+
+<td>
+<input type="text"
+id="itbisMonto"
+readonly
+value="RD$ 0.00">
+</td>
+
+</tr>
+
+<tr>
+
+<td>Descuento</td>
+
+<td>
+
+<div class="input-container">
+
+<input type="number"
+id="descuentoPorcentaje"
+class="editable-total"
+value="0"
+oninput="calcular()">
+
+<span>%</span>
+
+</div>
+
+</td>
+
+<td>
+<input type="text"
+id="descuentoMonto"
+readonly
+value="RD$ 0.00">
+</td>
+
+</tr>
+
+<tr>
+
+<td>Total</td>
+
+<td colspan="2">
+
+<input type="text"
+id="totalGeneral"
+readonly
+value="RD$ 0.00"
+style="font-weight:bold;color:#1e3a8a;">
+
+</td>
+
+</tr>
+
+</table>
+
+</div>
+
+<!-- HISTORIAL -->
+<div id="historial">
+
+<h3>Historial Facturas</h3>
+
+<ul id="listaFacturas"></ul>
+
+</div>
+
+<!-- FIRMA -->
+<div class="firma">
+
+_________________________<br>
+Firma Autorizada
+
+</div>
+
+</div>
+
+<script>
+
+/* FECHA */
+document.getElementById("fecha").valueAsDate =
+new Date();
+
+/* NUMERO FACTURA */
+let contador =
+localStorage.getItem("contadorFactura") || 1;
+
+document.getElementById("numeroFactura").value =
+"FAC-" + String(contador).padStart(5,"0");
+
+/* CALCULAR */
+function calcular(){
+
+    let subtotal = 0;
+
+    document.querySelectorAll("#tablaProductos tbody tr")
+    .forEach(row=>{
+
+        let cantidad =
+        parseFloat(row.querySelector(".cantidad").value) || 0;
+
+        let precio =
+        parseFloat(row.querySelector(".precio").value) || 0;
+
+        let sub =
+        cantidad * precio;
+
+        row.querySelector(".subtotal").value =
+        "RD$ " + sub.toFixed(2);
+
+        subtotal += sub;
+    });
+
+    let itbisPorcentaje =
+    parseFloat(document.getElementById("itbisPorcentaje").value) || 0;
+
+    let descuentoPorcentaje =
+    parseFloat(document.getElementById("descuentoPorcentaje").value) || 0;
+
+    let itbis =
+    subtotal * (itbisPorcentaje / 100);
+
+    let descuento =
+    subtotal * (descuentoPorcentaje / 100);
+
+    let total =
+    subtotal + itbis - descuento;
+
+    document.getElementById("subtotalGeneral").value =
+    "RD$ " + subtotal.toFixed(2);
+
+    document.getElementById("itbisMonto").value =
+    "RD$ " + itbis.toFixed(2);
+
+    document.getElementById("descuentoMonto").value =
+    "RD$ " + descuento.toFixed(2);
+
+    document.getElementById("totalGeneral").value =
+    "RD$ " + total.toFixed(2);
+}
+
+/* AGREGAR FILA */
+function agregarFila(){
+
+    let tbody =
+    document.querySelector("#tablaProductos tbody");
+
+    let fila = document.createElement("tr");
+
+    fila.innerHTML = `
+    
+    <td>
+    <input type="text"
+    class="descripcion"
+    placeholder="Producto">
+    </td>
+
+    <td>
+    <input type="number"
+    class="cantidad"
+    value="1"
+    min="1"
+    oninput="calcular()">
+    </td>
+
+    <td>
+    <input type="number"
+    class="precio"
+    value="0"
+    min="0"
+    oninput="calcular()">
+    </td>
+
+    <td>
+    <input type="text"
+    class="subtotal"
+    readonly
+    value="RD$ 0.00">
+    </td>
+
+    <td>
+    <button class="btn-delete"
+    onclick="eliminarFila(this)">
+    X
+    </button>
+    </td>
+    `;
+
+    tbody.appendChild(fila);
+}
+
+/* ELIMINAR */
+function eliminarFila(btn){
+
+    if(confirm("¿Eliminar producto?")){
+
+        btn.parentElement.parentElement.remove();
+
+        calcular();
+    }
+}
+
+/* PDF */
+function guardarPDF(){
+
+    let element =
+    document.getElementById("factura");
+
+    html2pdf().from(element).save();
+}
+
+/* GUARDAR HISTORIAL */
+function guardarFactura(){
+
+    let cliente =
+    document.getElementById("cliente").value;
+
+    let numero =
+    document.getElementById("numeroFactura").value;
+
+    let total =
+    document.getElementById("totalGeneral").value;
+
+    let historial =
+    JSON.parse(localStorage.getItem("historialFacturas")) || [];
+
+    historial.push({
+        cliente,
+        numero,
+        total
+    });
+
+    localStorage.setItem(
+        "historialFacturas",
+        JSON.stringify(historial)
+    );
+
+    mostrarHistorial();
+
+    localStorage.setItem(
+        "contadorFactura",
+        parseInt(contador)+1
+    );
+
+    alert("Factura guardada");
+}
+
+/* MOSTRAR HISTORIAL */
+function mostrarHistorial(){
+
+    let lista =
+    document.getElementById("listaFacturas");
+
+    lista.innerHTML = "";
+
+    let historial =
+    JSON.parse(localStorage.getItem("historialFacturas")) || [];
+
+    historial.forEach(f=>{
+
+        let li =
+        document.createElement("li");
+
+        li.innerHTML =
+        `<strong>${f.numero}</strong> -
+        ${f.cliente} -
+        ${f.total}`;
+
+        lista.appendChild(li);
+    });
+}
+
+/* WHATSAPP */
+function enviarWhatsApp(){
+
+    let cliente =
+    document.getElementById("cliente").value;
+
+    let total =
+    document.getElementById("totalGeneral").value;
+
+    let mensaje =
+    `Factura para ${cliente} Total: ${total}`;
+
+    let url =
+    `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
+
+    window.open(url,"_blank");
+}
+
+/* EMAIL */
+function enviarCorreo(){
+
+    let cliente =
+    document.getElementById("cliente").value;
+
+    let total =
+    document.getElementById("totalGeneral").value;
+
+    let asunto =
+    "Factura D'MATOS SOFTWARE";
+
+    let cuerpo =
+    `Cliente: ${cliente}%0D%0ATotal: ${total}`;
+
+    window.location.href =
+    `mailto:?subject=${asunto}&body=${cuerpo}`;
+}
+
+/* DESCARGAR JSON */
+function descargarFactura(){
+
+    let factura = {
+
+        cliente:
+        document.getElementById("cliente").value,
+
+        rnc:
+        document.getElementById("rnc").value,
+
+        numero:
+        document.getElementById("numeroFactura").value,
+
+        fecha:
+        document.getElementById("fecha").value,
+
+        total:
+        document.getElementById("totalGeneral").value
+    };
+
+    let blob =
+    new Blob(
+        [JSON.stringify(factura,null,2)],
+        {type:"application/json"}
+    );
+
+    let enlace =
+    document.createElement("a");
+
+    enlace.href =
+    URL.createObjectURL(blob);
+
+    enlace.download =
+    factura.numero + ".json";
+
+    enlace.click();
+}
+
+/* INIT */
+mostrarHistorial();
+
+calcular();
+
+</script>
+
+</body>
+</html>
